@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue';
+import {
+  defineAsyncComponent,
+  computed,
+  onMounted,
+  onScopeDispose,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { openProject } from '../../application/openProject';
 import { applyStateAction, type SkillTrial } from '../../application/simulation/stateSkillAdvice';
@@ -25,6 +33,15 @@ import type { PublishedScenarioSimulation } from '../timeline/useScenarioSimulat
 import StateSkillAdvicePanel from '../timeline/results/StateSkillAdvicePanel.vue';
 import { STATE_PROJECT_KEY } from './session';
 
+import { createEmptyProject } from '../../core/project/createProject';
+import { allocateScenarioId, MAX_PROJECT_SCENARIOS } from '../timeline/scenarioProjectCommands';
+import {
+  formatSkillBlockWarnings,
+  indexSkillResourceWarnings,
+} from '../timeline/skillBlockWarnings';
+import { projectSkillCastActualStartFrames } from '../../core/projection/timelineDisplayTime';
+const RecordingImport = defineAsyncComponent(() => import('./recording/RecordingImport.vue'));
+const showRecording = ref(false);
 const emit = defineEmits<{ initialReady: [] }>();
 const { t, te, locale } = useI18n();
 const w = (key: string) => t('timeline.stateAdvice.' + key);
@@ -163,6 +180,79 @@ function apply(trial: SkillTrial, condition: string) {
 function undo() {
   branches.value = { ...branches.value, [selected.value]: history.value.slice(0, -1) };
 }
+const importedRecording = computed(() =>
+  scenario.value?.tracks.some(track =>
+    track?.skillCasts.some(c => c.id.startsWith('recording:cast:')),
+  ),
+);
+const recordingStats = computed(() => {
+  if (!published.value || !importedRecording.value) return;
+  const { scenario, run } = published.value;
+  const casts = scenario.tracks.flatMap(track => track?.skillCasts ?? []);
+  const starts = projectSkillCastActualStartFrames(run.receiptEntries);
+  const resourceWarnings = indexSkillResourceWarnings(run.receiptEntries);
+  const diagnostics = [
+    ...run.availabilityDiagnostics,
+    ...run.executionDiagnostics,
+    ...run.comboWindowDiagnostics,
+  ];
+  const details = diagnostics.map(d => {
+    const castId = d.receiptSequences
+      .map(seq => run.receiptHistory.get(seq)?.data?.castId)
+      .find((v): v is string => typeof v === 'string');
+    return {
+      frame: d.frame,
+      owner: entityName(d.sourceId),
+      text: formatSkillBlockWarnings({
+        reasons: d.reasons,
+        resourceWarnings: castId ? resourceWarnings.get(castId) : undefined,
+        castLabel: () => undefined,
+        t,
+      }),
+    };
+  });
+  return {
+    details,
+    total: casts.length,
+    started: casts.filter(c => starts.has(c.id)).length,
+    warnings: diagnostics.length,
+  };
+});
+async function importRecording(draft: ScenarioDocument) {
+  if (loading.value) return;
+  const previous = source.value?.project;
+  if (previous && previous.scenarios.length >= MAX_PROJECT_SCENARIOS) {
+    loadError.value = t('timeline.recording.limit');
+    return;
+  }
+  const project = previous ?? createEmptyProject({ createdWith: 'Endaxis' });
+  const id = previous ? allocateScenarioId(project) : project.activeScenarioId;
+  const recorded = { ...draft, id };
+  const next = {
+    ...project,
+    activeScenarioId: id,
+    scenarios: [...(previous?.scenarios ?? []), recorded],
+  };
+  const request = ++revision;
+  loading.value = true;
+  loadError.value = '';
+  try {
+    const base = await createProjectGameDataRepository(next);
+    const result = openProject(next, { gameDataRepository: base });
+    if (!result.ok) throw new Error(projectOpenFailureMessage(result));
+    if (request !== revision) return;
+    source.value = {
+      project: result.project,
+      data: createProjectGameDataIndex(base, getProjectDefinitionLibrary(result.project)),
+    };
+    selected.value = id;
+    showRecording.value = false;
+  } catch (e) {
+    if (request === revision) loadError.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    if (request === revision) loading.value = false;
+  }
+}
 function exportDraft() {
   if (!source.value || !scenario.value) return;
   const project = source.value.project;
@@ -187,15 +277,31 @@ function exportDraft() {
     <div class="workbench">
       <header>
         <h1>{{ w('page') }}</h1>
-        <button type="button" @click="fileInput?.click()">{{ w('import') }}</button
-        ><input
-          hidden
-          ref="fileInput"
-          type="file"
-          accept=".json,application/json"
-          @change="importFile"
-        />
+        <div class="import-actions">
+          <button
+            type="button"
+            :aria-expanded="showRecording"
+            @click="showRecording = !showRecording"
+          >
+            {{ t('timeline.recording.title') }}
+          </button>
+          <button type="button" @click="fileInput?.click()">{{ w('import') }}</button
+          ><input
+            hidden
+            ref="fileInput"
+            type="file"
+            accept=".json,application/json"
+            @change="importFile"
+          />
+        </div>
       </header>
+      <RecordingImport
+        v-if="showRecording"
+        :key="selected"
+        :template="scenario"
+        :data="source?.data"
+        @import="importRecording"
+      />
       <p role="alert" v-if="loadError">{{ loadError }}</p>
       <p role="status" v-if="loading">{{ w('loading') }}</p>
       <p v-else-if="!source">{{ w('noProject') }}</p>
@@ -222,6 +328,20 @@ function exportDraft() {
               .join(' / ')
           }}</span>
         </div>
+        <div v-if="recordingStats" class="project">
+          <span role="status">{{ t('timeline.recording.stats', recordingStats) }}</span
+          ><button v-if="!history.length" type="button" @click="exportDraft">
+            {{ w('export') }}
+          </button>
+        </div>
+        <details v-if="recordingStats?.warnings">
+          <summary>{{ w('check') }}</summary>
+          <ul>
+            <li v-for="(d, i) in recordingStats.details" :key="i">
+              {{ d.frame }}f / {{ d.owner }} / {{ d.text }}
+            </li>
+          </ul>
+        </details>
         <section class="steps" v-if="history.length">
           <h2>{{ w('steps') }}</h2>
           <ol>
