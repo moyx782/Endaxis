@@ -128,6 +128,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   openOutputWindow: [];
+  stateSimulation: [];
   selectScenario: [id: string];
   renameScenario: [name: string];
   addScenario: [];
@@ -1501,7 +1502,10 @@ function setScenario(value: EaSelectValue | EaSelectValue[]): void {
 
     <MobileAnalysisView v-if="view === 'analysis'" :analysis="analysis">
       <template #window-link
-        ><EaButton size="sm" @click="emit('openOutputWindow')">{{
+        ><EaButton size="sm" @click="emit('stateSimulation')"
+          >{{ t('timeline.stateAdvice.page') }} ↗</EaButton
+        >
+        <EaButton size="sm" @click="emit('openOutputWindow')">{{
           t('timeline.outputWindow.title')
         }}</EaButton></template
       >

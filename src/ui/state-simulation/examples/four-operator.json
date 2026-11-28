@@ -1,0 +1,571 @@
+{
+  "kind": "EndaxisProject",
+  "schemaVersion": 4,
+  "createdWith": "Endaxis regression fixture",
+  "createdAt": "2026-11-28T15:26:03.929Z",
+  "fps": 30,
+  "activeScenarioId": "public-share-low-star",
+  "definitionLibrary": {
+    "operators": {},
+    "weapons": {},
+    "gears": {},
+    "gearSets": {}
+  },
+  "scenarios": [
+    {
+      "id": "public-share-low-star",
+      "name": "公开轴动作回归（非完整转换）",
+      "tracks": [
+        {
+          "id": "public-share:chen-qianyu",
+          "operator": {
+            "operatorSlug": "chen-qianyu",
+            "level": 90,
+            "promoted": true,
+            "potential": 0,
+            "trustLevel": 4,
+            "skillLevels": {
+              "basicAttack": 12,
+              "battleSkill": 12,
+              "comboSkill": 12,
+              "ultimate": 12
+            },
+            "talentStates": {}
+          },
+          "weapon": null,
+          "gears": {
+            "armor": null,
+            "gloves": null,
+            "accessory1": null,
+            "accessory2": null
+          },
+          "initialState": {
+            "ultimateEnergy": 0
+          },
+          "skillCasts": [
+            {
+              "id": "public-share:0:0",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack1"
+              },
+              "placement": {
+                "startFrame": 151
+              }
+            },
+            {
+              "id": "public-share:0:1",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack2"
+              },
+              "placement": {
+                "startFrame": 166
+              }
+            },
+            {
+              "id": "public-share:0:2",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack3"
+              },
+              "placement": {
+                "startFrame": 177
+              }
+            },
+            {
+              "id": "public-share:0:3",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack4"
+              },
+              "placement": {
+                "startFrame": 196
+              }
+            },
+            {
+              "id": "public-share:0:4",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack5"
+              },
+              "placement": {
+                "startFrame": 218
+              }
+            },
+            {
+              "id": "public-share:0:5",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "battleSkill",
+                "skillKey": "chr_0005_chen_normal_skill"
+              },
+              "placement": {
+                "startFrame": 250
+              }
+            },
+            {
+              "id": "public-share:0:6",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "comboSkill",
+                "skillKey": "chr_0005_chen_combo_skill"
+              },
+              "placement": {
+                "startFrame": 312
+              }
+            },
+            {
+              "id": "public-share:0:7",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack1"
+              },
+              "placement": {
+                "startFrame": 340
+              }
+            },
+            {
+              "id": "public-share:0:8",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack2"
+              },
+              "placement": {
+                "startFrame": 355
+              }
+            },
+            {
+              "id": "public-share:0:9",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack3"
+              },
+              "placement": {
+                "startFrame": 366
+              }
+            },
+            {
+              "id": "public-share:0:10",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack4"
+              },
+              "placement": {
+                "startFrame": 400
+              }
+            },
+            {
+              "id": "public-share:0:11",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack5"
+              },
+              "placement": {
+                "startFrame": 422
+              }
+            },
+            {
+              "id": "public-share:0:12",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack1"
+              },
+              "placement": {
+                "startFrame": 457
+              }
+            },
+            {
+              "id": "public-share:0:13",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack2"
+              },
+              "placement": {
+                "startFrame": 472
+              }
+            },
+            {
+              "id": "public-share:0:14",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack3"
+              },
+              "placement": {
+                "startFrame": 483
+              }
+            },
+            {
+              "id": "public-share:0:15",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack4"
+              },
+              "placement": {
+                "startFrame": 502
+              }
+            },
+            {
+              "id": "public-share:0:16",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack5"
+              },
+              "placement": {
+                "startFrame": 524
+              }
+            },
+            {
+              "id": "public-share:0:17",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack1"
+              },
+              "placement": {
+                "startFrame": 574
+              }
+            },
+            {
+              "id": "public-share:0:18",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack2"
+              },
+              "placement": {
+                "startFrame": 589
+              }
+            },
+            {
+              "id": "public-share:0:19",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack3"
+              },
+              "placement": {
+                "startFrame": 600
+              }
+            },
+            {
+              "id": "public-share:0:20",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack4"
+              },
+              "placement": {
+                "startFrame": 619
+              }
+            },
+            {
+              "id": "public-share:0:21",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack5"
+              },
+              "placement": {
+                "startFrame": 641
+              }
+            },
+            {
+              "id": "public-share:0:22",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack1"
+              },
+              "placement": {
+                "startFrame": 680
+              }
+            },
+            {
+              "id": "public-share:0:23",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack2"
+              },
+              "placement": {
+                "startFrame": 695
+              }
+            },
+            {
+              "id": "public-share:0:24",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack3"
+              },
+              "placement": {
+                "startFrame": 706
+              }
+            },
+            {
+              "id": "public-share:0:25",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack4"
+              },
+              "placement": {
+                "startFrame": 725
+              }
+            },
+            {
+              "id": "public-share:0:26",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "basicAttack",
+                "skillKey": "chr_0005_chen_attack5"
+              },
+              "placement": {
+                "startFrame": 747
+              }
+            },
+            {
+              "id": "public-share:0:27",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "comboSkill",
+                "skillKey": "chr_0005_chen_combo_skill"
+              },
+              "placement": {
+                "startFrame": 824
+              }
+            }
+          ]
+        },
+        {
+          "id": "public-share:endministrator",
+          "operator": {
+            "operatorSlug": "endministrator",
+            "level": 90,
+            "promoted": true,
+            "potential": 0,
+            "trustLevel": 4,
+            "skillLevels": {
+              "basicAttack": 12,
+              "battleSkill": 12,
+              "comboSkill": 12,
+              "ultimate": 12
+            },
+            "talentStates": {}
+          },
+          "weapon": null,
+          "gears": {
+            "armor": null,
+            "gloves": null,
+            "accessory1": null,
+            "accessory2": null
+          },
+          "initialState": {
+            "ultimateEnergy": 0
+          },
+          "skillCasts": [
+            {
+              "id": "public-share:1:0",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "comboSkill",
+                "skillKey": "chr_0003_endminf_combo_skill"
+              },
+              "placement": {
+                "startFrame": 367
+              }
+            },
+            {
+              "id": "public-share:1:1",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "comboSkill",
+                "skillKey": "chr_0003_endminf_combo_skill"
+              },
+              "placement": {
+                "startFrame": 881
+              }
+            },
+            {
+              "id": "public-share:1:2",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "battleSkill",
+                "skillKey": "chr_0003_endminf_normal_skill"
+              },
+              "placement": {
+                "startFrame": 926
+              }
+            }
+          ]
+        },
+        {
+          "id": "public-share:estella",
+          "operator": {
+            "operatorSlug": "estella",
+            "level": 90,
+            "promoted": true,
+            "potential": 0,
+            "trustLevel": 4,
+            "skillLevels": {
+              "basicAttack": 12,
+              "battleSkill": 12,
+              "comboSkill": 12,
+              "ultimate": 12
+            },
+            "talentStates": {}
+          },
+          "weapon": null,
+          "gears": {
+            "armor": null,
+            "gloves": null,
+            "accessory1": null,
+            "accessory2": null
+          },
+          "initialState": {
+            "ultimateEnergy": 0
+          },
+          "skillCasts": [
+            {
+              "id": "public-share:2:0",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "battleSkill",
+                "skillKey": "chr_0021_whiten_normal_skill"
+              },
+              "placement": {
+                "startFrame": 685
+              }
+            },
+            {
+              "id": "public-share:2:1",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "comboSkill",
+                "skillKey": "chr_0021_whiten_combo_skill"
+              },
+              "placement": {
+                "startFrame": 785
+              }
+            }
+          ]
+        },
+        {
+          "id": "public-share:akekuri",
+          "operator": {
+            "operatorSlug": "akekuri",
+            "level": 90,
+            "promoted": true,
+            "potential": 0,
+            "trustLevel": 4,
+            "skillLevels": {
+              "basicAttack": 12,
+              "battleSkill": 12,
+              "comboSkill": 12,
+              "ultimate": 12
+            },
+            "talentStates": {}
+          },
+          "weapon": null,
+          "gears": {
+            "armor": null,
+            "gloves": null,
+            "accessory1": null,
+            "accessory2": null
+          },
+          "initialState": {
+            "ultimateEnergy": 0
+          },
+          "skillCasts": [
+            {
+              "id": "public-share:3:0",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "battleSkill",
+                "skillKey": "chr_0019_karin_normal_skill"
+              },
+              "placement": {
+                "startFrame": 150
+              }
+            },
+            {
+              "id": "public-share:3:1",
+              "source": {
+                "kind": "operatorSkill",
+                "skillGroupKey": "comboSkill",
+                "skillKey": "chr_0019_karin_combo_skill"
+              },
+              "placement": {
+                "startFrame": 809
+              }
+            }
+          ]
+        }
+      ],
+      "connections": [],
+      "level": {
+        "kind": "singleEnemy",
+        "enemy": {
+          "id": "enemy",
+          "enemy": {
+            "source": {
+              "kind": "custom",
+              "level": 90
+            },
+            "rank": "mob",
+            "editable": {
+              "hp": 100000,
+              "defense": 100,
+              "superArmor": 0,
+              "finisherMultiplier": 1,
+              "resistances": {},
+              "stagger": {
+                "maximum": 300,
+                "knotThresholds": [0.5],
+                "knotBreakDurationFrames": 60,
+                "brokenDurationFrames": 300,
+                "finisherSpRecovery": 100
+              }
+            }
+          }
+        }
+      },
+      "markers": [],
+      "battle": {
+        "prepFrames": 150,
+        "durationFrames": 1050,
+        "resourceRules": {
+          "maxSp": 300,
+          "initialSp": 200,
+          "spRecoveryPerSecond": 8
+        },
+        "automaticControlSwitches": true,
+        "automaticPickup": true
+      },
+      "mechanics": {
+        "selections": []
+      },
+      "globalConfig": {},
+      "editor": {
+        "trackHeightWeights": [1, 1, 1, 1],
+        "prepExpanded": false
+      }
+    }
+  ]
+}

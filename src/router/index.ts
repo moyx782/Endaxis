@@ -87,6 +87,12 @@ async function prepareSavedTimelineRoute(to: {
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/timeline' },
   {
+    path: '/state-simulation',
+    name: 'StateSimulation',
+    component: () => import('../ui/state-simulation/StateSimulationPage.vue'),
+    meta: { gameTextFamilies: ALL_GAME_TEXT_FAMILIES },
+  },
+  {
     path: '/timeline',
     name: 'Timeline',
     component: () => import('../ui/timeline/TimelineEditor.vue'),

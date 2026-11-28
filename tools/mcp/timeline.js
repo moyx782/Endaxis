@@ -1,3 +1,5 @@
+import { decisionStates } from '../../src/core/projection/decisionStates';
+import { adviseNextSkill } from '../../src/application/simulation/stateSkillAdvice';
 import { indexOutputWindow, findOutputWindow } from '../../src/core/projection/outputWindow';
 import { createEmptyProject } from '../../src/core/project/createProject';
 import {
@@ -284,5 +286,28 @@ export async function trial(request, base) {
       executionDiagnostics: run.executionDiagnostics,
       comboWindowDiagnostics: run.comboWindowDiagnostics,
     },
+  };
+}
+
+export async function stateAdvice(project, { scenarioId, stateId, occurrence = 1 }) {
+  const scenario = project.scenarios.find(s => s.id === (scenarioId ?? project.activeScenarioId));
+  if (!scenario) throw new Error('方案不存在。');
+  const base = await createProjectGameDataRepository(project);
+  const valid = validateProjectWithGameData(project, base);
+  if (!valid.ok) throw new Error(JSON.stringify(valid.issues));
+  const data = createProjectGameDataIndex(base, getProjectDefinitionLibrary(project));
+  const service = createEditorSimulationService(data);
+  const run = await service.simulate(
+    scenario,
+    scenario.battle.simulationRange?.endFrame ?? scenario.battle.durationFrames,
+  );
+  const states = decisionStates(run.receiptEntries, scenario, run.frame);
+  if (!stateId) return { scenario: scenario.name, states };
+  const state = states.find(s => s.id === stateId);
+  if (!state) throw new Error('该状态未在此轴的模拟中出现。');
+  return {
+    state,
+    occurrence,
+    ...(await adviseNextSkill(scenario, run, state, occurrence - 1, data, service)),
   };
 }

@@ -48,6 +48,11 @@ it('从自然语言所用的中文目录解析技能，试跑两版并保留原�
     expect(next.outputWindow.total).toBe(
       next.outputWindow.hits.reduce((sum, hit) => sum + hit.value, 0),
     );
+    const { states } = await call('state_skill_advice', { file: 'next.json' });
+    expect(states.length).toBeGreaterThan(0);
+    const advice = await call('state_skill_advice', { file: 'next.json', stateId: states[0].id });
+    expect(advice.decisionFrame).toBe(states[0].intervals[0].start + 1);
+    expect(advice.results.length).toBeGreaterThan(0);
     expect(next.availabilityDiagnostics).toEqual([]);
     expect(next.totalDamage).toBeGreaterThan(base.totalDamage);
     expect((await call('trial_timeline', { file: 'next.json' })).totalDamage).toBe(

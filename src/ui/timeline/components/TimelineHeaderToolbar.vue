@@ -105,6 +105,7 @@ const emit = defineEmits<{
   add: [];
   select: [scenarioId: string];
   analysis: [];
+  stateSimulation: [];
   shortcuts: [];
   toggleViewLayer: [layerId: TimelineViewLayerId];
   toggleOperatorEffects: [trackIndex: number];
@@ -609,6 +610,9 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="header-controls" @click.self="$emit('clearSelection')">
+      <EaButton size="sm" type="button" @click="$emit('stateSimulation')"
+        >{{ t('timeline.stateAdvice.page') }} ↗</EaButton
+      >
       <EaButton size="sm" type="button" class="command-button--analysis" @click="$emit('analysis')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M21 12a9 9 0 1 1-9-9v9z" />

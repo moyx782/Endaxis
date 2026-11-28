@@ -64,7 +64,9 @@ import {
 } from '../../application/simulation/adaptiveTimelineSimulationService';
 import { createEditorSimulationService } from '../../application/simulation/editorSimulationService';
 import type { StandardPlayerDamageScenarioResult } from '../../application/simulation/runStandardPlayerDamageScenarioSimulation';
-import { WorkerScenarioSimulationService } from '../../application/simulation/workerScenarioSimulationService';
+import { createSimulationWorker } from '../../application/simulation/createSimulationWorker';
+import { useRouter } from 'vue-router';
+import { STATE_PROJECT_KEY } from '../state-simulation/session';
 import { ActionExecutionTrace } from '../../core/combat/actions/actionExecutionTrace';
 import type { OperatorPanelContributionReceipt } from '../../core/compiler/resolveOperatorPanel';
 import type { SkillGraphPresentation } from '../../core/project/graphPresentation';
@@ -221,7 +223,6 @@ import {
 } from '../../application/editor/operatorBuildPresetFile';
 import type { OperatorBuildPreset } from '../../application/editor/operatorBuildPreset';
 import { openProject } from '../../application/openProject';
-import { captureScenarioSimulationGameData } from '../../application/simulation/scenarioSimulationGameData';
 import type { CombatReceiptEntry } from '../../core/combat/receipt/combatReceipt';
 import {
   resolveEffectiveSkillDefinition,
@@ -1119,6 +1120,25 @@ const activeProjectScenarioId = computed(() => {
   projectRevision.value;
   return projectSession.snapshot.project.activeScenarioId;
 });
+const router = useRouter();
+function openStateSimulation() {
+  const tab = window.open('about:blank', '_blank');
+  if (!tab) {
+    ElMessage.error(t('timeline.stateAdvice.popupBlocked'));
+    return;
+  }
+  try {
+    tab.opener = null;
+    tab.sessionStorage.setItem(
+      STATE_PROJECT_KEY,
+      serializeProjectDocument(projectSession.snapshot.project),
+    );
+    tab.location.replace(router.resolve({ name: 'StateSimulation' }).href);
+  } catch (err) {
+    tab.close();
+    ElMessage.error(err instanceof Error ? err.message : String(err));
+  }
+}
 const configurationReadOnly = computed(() => scenario.value.inheritance !== undefined);
 const damageAnalysis = computed(() =>
   projectPublishedTimelineDamageAnalysis(
@@ -2257,15 +2277,7 @@ watch(selectedTrack, () => {
   };
 });
 const simulationService = new AdaptiveTimelineSimulationService(
-  new WorkerScenarioSimulationService(
-    new Worker(
-      new URL('../../application/simulation/scenarioSimulation.worker.ts', import.meta.url),
-      {
-        type: 'module',
-      },
-    ),
-    currentScenario => captureScenarioSimulationGameData(currentScenario, editorGameDataRepository),
-  ),
+  createSimulationWorker(editorGameDataRepository),
   () => createEditorSimulationService(editorGameDataRepository),
   INTERACTIVE_SIMULATION_BUDGET_MS,
 );
@@ -7461,6 +7473,7 @@ function setMobileGuideFrame(frame: number | null): void {
     :enemy-name="monitoredEnemyName"
     :analysis="damageAnalysis"
     @open-output-window="showDamageAnalysis = true"
+    @state-simulation="openStateSimulation"
     :freeze-bands="timeDilationBands"
     :stagger-bands="poiseBrokenSegments"
     :operation-hints="mobileOperationHints"
@@ -7788,6 +7801,7 @@ function setMobileGuideFrame(frame: number | null): void {
           },
         }"
         @analysis="showDamageAnalysis = true"
+        @state-simulation="openStateSimulation"
         @shortcuts="showShortcutHelp = true"
         @rename="renameScenario"
         @duplicate="duplicateScenario"

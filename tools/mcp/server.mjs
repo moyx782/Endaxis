@@ -144,6 +144,17 @@ tool(
     return { ...report, outputPath: args.outputFile && join(workspace, args.outputFile) };
   },
 );
+tool(
+  'state_skill_advice',
+  '给出某个实际战斗状态下的下一步技能建议。先传文件查看已出现的状态，再传 stateId（可选 occurrence，从 1 开始）对比各干员的一次操作与维持原轴。',
+  {
+    file: filename,
+    scenarioId: z.string().optional(),
+    stateId: z.string().optional(),
+    occurrence: z.number().int().positive().optional(),
+  },
+  async args => (await api()).stateAdvice(await load(args.file), args),
+);
 const transport = new StdioServerTransport();
 await mcp.connect(transport);
 process.stdin.once('end', () => {
