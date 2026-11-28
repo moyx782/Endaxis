@@ -1,13 +1,13 @@
 # 代码与资源规模审计
 
-运行 `npm run audit:size`，查看仓库分类、后缀名、模块、静态资源格式、最大文件及本机 `dist` 的文件数、文本行数和体积。
+运行 `pnpm run audit:size`，查看仓库分类、后缀名、模块、静态资源格式、最大文件及本机 `dist` 的文件数、文本行数和体积。
 
 后缀统计优先识别 `.generated.ts`、`.test.ts`、`.spec.ts`、`.bench.ts`、`.d.ts` 等复合后缀，与普通 `.ts` 分开计算；其他文件使用最后一级扩展名。各组互斥，JSON 的 `suffixes` 保存汇总，文件明细的 `suffix` 保存分组依据。
 
 保存完整明细：
 
 ```sh
-npm run audit:size -- --json '<报告路径.json>'
+pnpm run audit:size --json '<报告路径.json>'
 ```
 
 统计当前工作树中 Git 跟踪的文件及未忽略的新文件。删除的文件和符号链接不计入；不扫描被忽略的依赖、临时文件、离线数据。`dist` 单独统计，不计入仓库总量，也不会自动构建。

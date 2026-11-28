@@ -5,8 +5,8 @@ Chromium on Windows. The browser type check now includes the Vue harnesses. The
 `UNRUN` notes below describe the original restricted authoring environment, not
 the current checkout's verification status.
 
-Run `npm run test:browser:fields` after installing dependencies and the supported
-Playwright Chromium browser (`npx playwright install chromium`). The dedicated
+Run `pnpm run test:browser:fields` after installing dependencies and the supported
+Playwright Chromium browser (`pnpm exec playwright install chromium`). The dedicated
 configuration starts Vite on port 4188 and serves this test-only HTML entry. It
 imports the real `DefinitionField`, `DefinitionValueCreator`, and
 `NodeInspectorFields` components; no production route or browser-global hook is
@@ -25,7 +25,7 @@ and submit-time revalidation that retains stale creator drafts. P3 adds atomic s
 immutable state round-tripping in this fixture. It is **not** application command
 history, persistence, or full end-to-end undo verification.
 
-`npm run type-check:browser` validates the test/config TypeScript and Vue harnesses. `npm run
+`pnpm run type-check:browser` validates the test/config TypeScript and Vue harnesses. `pnpm run
 test:browser:fields -- --list` validates test discovery. Neither runs a browser or
 establishes that the assertions pass. The harness Vue entry must also compile.
 

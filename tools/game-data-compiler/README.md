@@ -18,12 +18,12 @@
 在 Endaxis 仓库根目录运行，替换下面三个路径：
 
 ```powershell
-npm run rebuild:game-data:local -- --game-root "<游戏安装目录>" --ake-tool-root "<AKEDatabase目录>/tools/ake-data-tool" --data-tool-root "<endaxis-data-tool目录>" --publish
+pnpm run rebuild:game-data:local --game-root "<游戏安装目录>" --ake-tool-root "<AKEDatabase目录>/tools/ake-data-tool" --data-tool-root "<endaxis-data-tool目录>" --publish
 ```
 
 脚本复制并缓存 VFS，调用两个工具导出数据，自动启动来源服务，生成候选并验证，最后将结果写入本地工作树。游戏安装目录只读。`--publish` 表示写入仓库的正式资源目录，不会提交 Git 或部署网站。
 
-去掉 `--publish` 可只生成候选；将其换成 `--check-inputs` 可只检查环境。完整参数、缓存和执行说明见[入口脚本注释](scripts/rebuildFromInstalledGame.ts)，也可运行 `npm run rebuild:game-data:local -- --help`。
+去掉 `--publish` 可只生成候选；将其换成 `--check-inputs` 可只检查环境。完整参数、缓存和执行说明见[入口脚本注释](scripts/rebuildFromInstalledGame.ts)，也可运行 `pnpm run rebuild:game-data:local --help`。
 
 危机合约的服务端效果配置仍可能需要从 AKEDATA 下载，因此本机导出流程不保证完全离线。已有这些补充文件时，可通过 `--contract-values-root` 指定目录。
 
@@ -95,7 +95,7 @@ npm run rebuild:game-data:local -- --game-root "<游戏安装目录>" --ake-tool
 | 新增或变化内容              | 配置及处理方式                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 检查结果                                                                                                                                                               |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **干员、技能形态**          | 在 [operators.json](config/operators.json) 登记 `slug`、`gameId`、`charId`、`exportName`，关联 `skills` 的来源与等级轴、`skillGroups`、天赋、潜能及 `runtimeTemplate`。多段、路由和替换技能按实际来源补关联，不按现有干员照抄技能数量。已有模板摘要变化时，核对差异后再更新 `sourceSha256`；明确不接入的模板才列入 `ignoredRuntimeTemplateSourceFiles`。                                                                                                                                                          | `operator-refresh` 无未处理模板、摘要变化或技能库阻塞；候选包含完整养成和技能。发布后在应用的 [干员装配入口](../../src/data/operators/index.ts) 登记通过验收的新干员。 |
-| **武器、单件装备**          | 从 `WeaponBasicTable`、`EquipTable` 自动枚举，通常不需要逐个加白名单。按 `isStoryWeapon` 排除剧情武器，缺少该字段的旧表按 `_ink` 后缀识别。资源歧义在 [equipmentAssets.json](config/equipmentAssets.json) 补别名；新动作或词条类型需要补转换和运行支持。                                                                                                                                                                                                                                                                                                 | 候选新增身份与来源一致，装备模拟通过，名称与图标可显示。                                                                                                               |
+| **武器、单件装备**          | 从 `WeaponBasicTable`、`EquipTable` 自动枚举，通常不需要逐个加白名单。按 `isStoryWeapon` 排除剧情武器，缺少该字段的旧表按 `_ink` 后缀识别。资源歧义在 [equipmentAssets.json](config/equipmentAssets.json) 补别名；新动作或词条类型需要补转换和运行支持。                                                                                                                                                                                                                                                          | 候选新增身份与来源一致，装备模拟通过，名称与图标可显示。                                                                                                               |
 | **套装**                    | 从 `EquipSuitTable` 自动编译。在 [gearSetIdentities.json](config/gearSetIdentities.json) 更新已审阅身份清单，并在 [gearSetIcons.json](config/gearSetIcons.json) 为套装选择一件所属装备作为图标来源。身份清单用于内容盘点，不是编译白名单。                                                                                                                                                                                                                                                                        | 无未审阅套装；图标关联的装备确属该套装，套装效果模拟通过。                                                                                                             |
 | **敌人、关卡变种**          | 基础数据和出生配置从敌人表、模板及 SpawnerConfig 读取。检查 [enemies/hidden-enemies.json](config/enemies/hidden-enemies.json) 的隐藏范围；[runtime-defaults.json](config/enemies/runtime-defaults.json) 只补有依据的运行默认值。新增出生 Buff 先核对作用，在 [birthBuffExclusions.ts](config/enemies/birthBuffExclusions.ts) 明确排除模拟范围外内容，其余补齐转换与执行支持。                                                                                                                                     | 基础敌人与关卡变种的等级、属性、出生 Buff、数量和名称符合来源，未支持机制有明确诊断。                                                                                  |
 | **关卡系列、合约关卡**      | 已支持类别由 [generateEnemyStageCatalog.ts](scripts/generateEnemyStageCatalog.ts) 按 DungeonTable 和刷怪器生成。新类别需要补筛选、分组和输出分类逻辑；[enemyStageNames.ts](config/enemyStageNames.ts) 为原生关卡名不足以区分的情况补文本 ID。                                                                                                                                                                                                                                                                     | 关卡选择器中能找到新关卡；系列、难度、敌人名单和出生配置正确。                                                                                                         |
@@ -136,20 +136,20 @@ npm run rebuild:game-data:local -- --game-root "<游戏安装目录>" --ake-tool
 在仓库根目录运行类型检查和相关测试：
 
 ```sh
-npm run type-check:game-data
-npm run test:game-data
+pnpm run type-check:game-data
+pnpm run test:game-data
 ```
 
 开发时先运行与修改有关的测试。需要验收完整更新时再执行全量生成；它包含格式、类型、资源引用、干员技能和装备模拟等检查。单独调用领域生成脚本不等于完成全量验收。
 
-正式产物由生成器维护，不直接手改生成文件。格式化统一使用 `npm run format:game-data`；加 `-- --check` 只检查格式。
+正式产物由生成器维护，不直接手改生成文件。格式化统一使用 `pnpm run format:game-data`；加 `--check` 只检查格式。
 
 ## 使用已有来源重跑
 
 已有来源服务或冻结来源、只需调试编译器时，可以使用较底层的 `rebuild:game-data`，避免重复导出游戏资源：
 
 ```sh
-npm run rebuild:game-data -- --source-root "<上次运行的sources目录>" --version "<来源版本标识>" --local-base "<来源服务的/api/data地址>" --source-mode local-only
+pnpm run rebuild:game-data --source-root "<上次运行的sources目录>" --version "<来源版本标识>" --local-base "<来源服务的/api/data地址>" --source-mode local-only
 ```
 
 来源目录必须包含 `source-provenance.json`；来源服务仍需提供图片。目录、版本标识和服务应对应同一批数据。加 `--publish` 会重新生成并验证后写入正式目录，不直接复制上次候选。

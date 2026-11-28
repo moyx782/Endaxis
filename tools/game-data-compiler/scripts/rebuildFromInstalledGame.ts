@@ -20,7 +20,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
-export const INSTALLED_GAME_HELP = `Usage: npm run rebuild:game-data:local --
+export const INSTALLED_GAME_HELP = `Usage: pnpm run rebuild:game-data:local
   --game-root <game> --ake-tool-root <AKEDatabase/tools/ake-data-tool>
   --data-tool-root <endaxis-data-tool> [--python <data-tool-python>] [--ake-python <ake-python>] [--workers 2]
   [--work-root <cache>] [--contract-values-root <directory>]

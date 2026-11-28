@@ -36,7 +36,7 @@ const textExtensions = new Set([
 ]);
 const args = process.argv.slice(2);
 if (args.length && !(args.length === 2 && args[0] === '--json')) {
-  console.error('Usage: npm run audit:size [-- --json tmp/code-size-audit.json]');
+  console.error('Usage: pnpm run audit:size [--json tmp/code-size-audit.json]');
   process.exit(1);
 }
 

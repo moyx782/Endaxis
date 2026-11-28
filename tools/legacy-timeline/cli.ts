@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 const args = process.argv.slice(2);
 if (args.length !== 2 && args.length !== 4)
   throw new Error(
-    '用法：npm run convert:legacy-timeline -- <旧JSON> <新输出目录> [--mappings <映射JSON>]',
+    '用法：pnpm run convert:legacy-timeline <旧JSON> <新输出目录> [--mappings <映射JSON>]',
   );
 if (args.length === 4 && args[2] !== '--mappings') throw new Error('未知参数');
 const input = JSON.parse(await readFile(resolve(args[0]!), 'utf8'));
@@ -24,7 +24,9 @@ const server = await createServer({
 });
 try {
   const { gameDataRepository } = await server.ssrLoadModule('/src/data/gameDataRepository.ts');
-  const { convertLegacyTimeline } = await server.ssrLoadModule('/src/application/legacyTimeline/convert.ts');
+  const { convertLegacyTimeline } = await server.ssrLoadModule(
+    '/src/application/legacyTimeline/convert.ts',
+  );
   const result = convertLegacyTimeline(input, gameDataRepository, mappings);
   await mkdir(output); // 必须使用新目录；失败不覆盖已有结果。
   await writeFile(resolve(output, 'report.json'), JSON.stringify(result.report, null, 2), {

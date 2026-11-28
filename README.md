@@ -46,18 +46,19 @@
 ### 环境要求
 
 - Node.js（22.12 或更高版本）
-- npm（依赖版本以仓库锁文件为准）
+- pnpm（版本由 packageManager 指定，依赖版本以仓库锁文件为准）
 
 ### 安装依赖
 
 ```bash
-npm install
+corepack enable pnpm
+pnpm install --frozen-lockfile
 ```
 
 ### 启动开发服务器
 
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 启动后使用终端实际显示的地址，端口可能因本机占用而变化。

@@ -13,11 +13,11 @@
 先按[开发指南](../../docs/development/README.md)安装依赖，再在仓库根目录运行：
 
 ```sh
-npm run generate:editor-nodes
-npm run check:editor-nodes
-npm run test:editor-schema
-npm run generate:definition-fields
-npm run check:definition-fields
+pnpm run generate:editor-nodes
+pnpm run check:editor-nodes
+pnpm run test:editor-schema
+pnpm run generate:definition-fields
+pnpm run check:definition-fields
 ```
 
 前三条分别生成、检查和测试动作节点描述。后两条生成和检查资产属性描述，输出到 `src/ui/definition-editor/definitionSchemas.generated.ts`，供各类资产表单共用。提交契约变更时一并提交对应生成差异。
@@ -31,8 +31,8 @@ npm run check:definition-fields
 两套描述保留共享的 `semantics`、`source` 与 `fallback` 元数据。类型别名沿契约声明解析；普通文本不会因为字段名包含 `Id` 或 `Key` 自动成为引用。图、资源和无可取值字段分别保留原因，tuple 不再取第一槽冒充同质数组。
 
 ```sh
-npm run check:field-capabilities
-npm run check:field-capabilities -- --report
+pnpm run check:field-capabilities
+pnpm run check:field-capabilities --report
 ```
 
 默认输出汇总；`--report` 输出每个位置的来源声明、语义、查看/编辑与连接资格，供复查。位置键为 `入口/根/字段路径`。定义侧展开联合分支 `<n>`、数组 `[]` 和 record `{}`；根对象不计入字段分母。动作/数据侧沿已有扁平注册表统计字段槽，容器及联合语义保留在该行 `semantics`，不把内部每个表达式分支另加到节点分母。声明去重用 `source` 中的仓库相对声明定位，节点聚合字段包括联合中的 `never` 禁用声明。字符串原始 schema 计数和排除两个已有作用域选择器后的旧审计口径分别报告。报告不加载游戏实例，不声称每个潜在字段都已在界面显示；权限、候选目录和当前值过滤仍属于宿主上下文。

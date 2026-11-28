@@ -17,7 +17,7 @@ node --experimental-strip-types tools/performance/benchmark-real-timelines.ts '<
 ## 验证保存恢复
 
 ```sh
-npm run verify:real-timeline-checkpoints -- '<项目JSON路径>' [方案序号] [随机种子]
+pnpm run verify:real-timeline-checkpoints '<项目JSON路径>' [方案序号] [随机种子]
 ```
 
 方案序号从 0 开始，默认首个方案；种子默认 `123`。工具比较完整排程、逐帧输入和多个事件边界分支续算的状态、回执及结果，不一致时失败。
@@ -37,5 +37,5 @@ npm run verify:real-timeline-checkpoints -- '<项目JSON路径>' [方案序号] 
 工具类型检查：
 
 ```sh
-npx tsc -p tools/performance/tsconfig.json
+pnpm exec tsc -p tools/performance/tsconfig.json
 ```

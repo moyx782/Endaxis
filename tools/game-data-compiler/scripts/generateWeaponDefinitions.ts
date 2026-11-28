@@ -119,12 +119,12 @@ export function compileWeaponDefinitionsFromFiles(args: WeaponDefinitionSourceAr
  * @returns definitionCount 是武器数量；fileCount 是正式 TS 文件数量，包含索引、不含审计。
  *
  * @example 终端只读检查（删除末尾 --check 即实际生成）
- * npm run generate:game-data:weapons -- --tables tmp/game-data-sources/TableCfg-current --skill-data tmp/game-data-sources/SkillData --buff-data tmp/game-data-sources/BuffData --gameplay-tag-catalog src/data/combat/gameplayTagCatalog.generated.ts --output src/data/equipment/generated-weapons --audit-output tmp/generated-next-weapons --check
+ * pnpm run generate:game-data:weapons --tables tmp/game-data-sources/TableCfg-current --skill-data tmp/game-data-sources/SkillData --buff-data tmp/game-data-sources/BuffData --gameplay-tag-catalog src/data/combat/gameplayTagCatalog.generated.ts --output src/data/equipment/generated-weapons --audit-output tmp/generated-next-weapons --check
  *
- * @example IDE 的 npm 调试配置
+ * @example IDE 的 pnpm 调试配置
  * package.json 选择当前工作树，命令选 run，脚本选 generate:game-data:weapons。
- * “实参”填写以下一行（保留开头的 --，用于 npm 参数转发）：
- * -- --tables tmp/game-data-sources/TableCfg-current --skill-data tmp/game-data-sources/SkillData --buff-data tmp/game-data-sources/BuffData --gameplay-tag-catalog src/data/combat/gameplayTagCatalog.generated.ts --output src/data/equipment/generated-weapons --audit-output tmp/generated-next-weapons --check
+ * “实参”填写以下一行：
+ * --tables tmp/game-data-sources/TableCfg-current --skill-data tmp/game-data-sources/SkillData --buff-data tmp/game-data-sources/BuffData --gameplay-tag-catalog src/data/combat/gameplayTagCatalog.generated.ts --output src/data/equipment/generated-weapons --audit-output tmp/generated-next-weapons --check
  */
 export async function generateWeaponDefinitions(args: Arguments): Promise<{
   readonly definitionCount: number;

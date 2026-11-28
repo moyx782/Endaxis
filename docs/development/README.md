@@ -4,35 +4,36 @@
 
 ## 环境与启动
 
-使用 Node.js 22.12 或更高版本和 npm。数据工具和元数据准备脚本需要 Node 直接执行 TypeScript。
+使用 Node.js 22.12 或更高版本和 pnpm。数据工具和元数据准备脚本需要 Node 直接执行 TypeScript。
 
 在仓库根目录执行：
 
 ```sh
-npm ci
-npm run dev
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 打开终端实际显示的地址。普通界面开发使用仓库内的生成数据，不需要下载原始游戏资源，也不需要启动 VFS 或 Unity worker。
 
-依赖版本由 `package-lock.json` 锁定，使用 `npm ci` 安装。不要在同一工作树混用包管理器生成不同依赖树。
+根应用和 `packages/game-data-contract` 共用 `pnpm-lock.yaml`。给根应用添加依赖用 `pnpm add -w <包名>`，给数据契约包添加依赖用 `pnpm --filter @endaxis/game-data-contract add <包名>`。
 
-`.node-version` 指定最低验证版本，`package.json` 的 `packageManager` 记录维护锁文件所用的 npm 版本。更新依赖时一并提交清单和锁文件，安装验证使用 `npm ci`，避免依赖本机已有的包。
+`.node-version` 指定最低验证版本，`package.json` 的 `packageManager` 记录维护锁文件所用的 pnpm 版本。更新依赖时一并提交清单和锁文件，安装验证使用 `pnpm install --frozen-lockfile`，避免依赖本机已有的包。
 
 ## 验证修改
 
-| 修改范围           | 在仓库根目录执行                                 |
-| ------------------ | ------------------------------------------------ |
-| 应用类型           | `npm run type-check`                             |
-| 应用测试           | `npm test -- --maxWorkers=1`                     |
-| 公共数据契约       | `npm run type-check:game-data-contract`          |
-| 生成器生产类型     | `npm run type-check:game-data-production`        |
-| 生成器及其测试类型 | `npm run type-check:game-data`                   |
-| 全部非浏览器测试   | `npm run test:all`                               |
-| 生成器测试         | `npm run test:game-data -- --maxWorkers=1`       |
-| 指定回归           | `npx vitest run <测试文件或目录> --maxWorkers=1` |
-| 空白与补丁错误     | `git diff --check`                               |
-| 指定文件格式       | `npx prettier --check <修改文件>`                |
+| 修改范围           | 在仓库根目录执行                                       |
+| ------------------ | ------------------------------------------------------ |
+| 应用类型           | `pnpm run type-check`                                  |
+| 应用测试           | `pnpm test --maxWorkers=1`                             |
+| 公共数据契约       | `pnpm run type-check:game-data-contract`               |
+| 生成器生产类型     | `pnpm run type-check:game-data-production`             |
+| 生成器及其测试类型 | `pnpm run type-check:game-data`                        |
+| 全部非浏览器测试   | `pnpm run test:all`                                    |
+| 生成器测试         | `pnpm run test:game-data --maxWorkers=1`               |
+| 指定回归           | `pnpm exec vitest run <测试文件或目录> --maxWorkers=1` |
+| 空白与补丁错误     | `git diff --check`                                     |
+| 指定文件格式       | `pnpm exec prettier --check <修改文件>`                |
 
 先运行与行为直接相关的检查；公共结构或广泛调用入口改变时再扩大范围。重型检查串行执行。应用测试命令不包含生成器测试，部分通过不能称为全仓通过。
 
@@ -40,9 +41,11 @@ npm run dev
 
 字段编辑器的 Node 测试复用 `src/test/componentSetup.ts` 的 setup 挂载；需要生产模板时使用 `componentRender.ts`、`componentTemplates.ts` 和 `fieldPrimitives.ts`。这些 helper 只集中重复的挂载与事件接口，不替代浏览器检查；场景专属的 provide、控件事件差异、输入和断言仍留在测试中。相同规则的多种输入使用有明确名称的参数化用例，保留逐场景失败归因。
 
+macOS 的临时目录可能经过 `/var` 符号链接。若来源目录测试报 `source directory contains a link`，可用 `TMPDIR="$(realpath "$TMPDIR")" pnpm run test:all` 在真实路径下运行。
+
 需要原始游戏快照的集成测试可能按环境变量跳过。检查测试文件声明的来源要求，记录实际跳过范围，不拿普通测试通过代替真实来源验收。
 
-GitHub Actions 在 Linux 和 Windows 上从锁文件安装，依次检查应用、公共契约、编译器与工具类型，运行测试并构建。离线工具可单独执行 `npm run type-check:tools` 和 `npm run test:tools -- --maxWorkers=1`。自动检查不依赖个人游戏资源，也不发布站点。
+GitHub Actions 在 Linux 和 Windows 上从锁文件安装，依次检查应用、公共契约、编译器与工具类型，运行测试并构建。离线工具可单独执行 `pnpm run type-check:tools` 和 `pnpm run test:tools --maxWorkers=1`。自动检查不依赖个人游戏资源，也不发布站点。
 
 界面修改必须在浏览器检查实际操作、文字、主题、缩放和布局。模拟修改除总伤外还应核对命中、资源、状态和事件顺序；恢复修改使用[切面检查工具](../../tools/performance/README.md)。
 
@@ -53,23 +56,23 @@ GitHub Actions 在 Linux 和 Windows 上从锁文件安装，依次检查应用�
 `tests/browser/` 使用 Playwright 检查技能库整组与单段放置、取消、横向滚动及来源图的平移、缩放、选中和箭头颜色。每个用例使用独立浏览器存储，通过界面创建佩丽卡最小场景，不读取个人存档或在线分享轴。运行环境回归使用合成 UA 与触摸上下文检查桌面/移动组件选择、视口切换，以及窄屏工具栏和面板可达性；它不替代真实 Android Chrome 桌面网站菜单切换的验收。计算语义仍由单元测试负责。
 
 ```sh
-npx playwright install chromium webkit
-npm run build
-npm run test:browser
+pnpm exec playwright install chromium webkit
+pnpm run build
+pnpm run test:browser
 ```
 
-测试自动启动独立的静态预览服务（4187 端口），Chromium 和 WebKit 串行执行，不自动重试。仅测一个浏览器可追加 `-- --project=webkit`，仅测一个文件可追加文件名。Windows PowerShell 若禁止 npm 脚本执行，使用 `npm.cmd`、`npx.cmd`。
+测试自动启动独立的静态预览服务（4187 端口），Chromium 和 WebKit 串行执行，不自动重试。仅测一个浏览器可追加 `--project=webkit`，仅测一个文件可追加文件名。Windows PowerShell 若限制脚本执行，使用 `pnpm.cmd`。
 
 本地开发可设置 `PLAYWRIGHT_BASE_URL=http://localhost:5173` 复用已运行服务；此时不启动预览服务，也不验证静态产物。发布验收应取消该变量并重新构建。
 
-GitHub Actions 的 Browser interactions 在 PR 和手动触发时构建一次，运行两个浏览器的全部核心用例。失败保留截图、trace 和 HTML 报告 14 天；下载报告后可用 `npx playwright show-report` 查看。测试输出不提交。工作流不部署网站，WebKit 回归也不替代真实 macOS Safari 的发布抽查。配置依据见 [Playwright CI 文档](https://playwright.dev/docs/ci)。
+GitHub Actions 的 Browser interactions 在 PR 和手动触发时构建一次，运行两个浏览器的全部核心用例。失败保留截图、trace 和 HTML 报告 14 天；下载报告后可用 `pnpm exec playwright show-report` 查看。测试输出不提交。工作流不部署网站，WebKit 回归也不替代真实 macOS Safari 的发布抽查。配置依据见 [Playwright CI 文档](https://playwright.dev/docs/ci)。
 
 ### 静态产物
 
 ```sh
-npm run type-check
-npm run build
-npm run preview
+pnpm run type-check
+pnpm run build
+pnpm run preview
 ```
 
 构建输出为 `dist/`。`build` 不替代独立类型检查；`preview` 用于检查产物，不是生产服务。静态托管需让前端路由回退到 `index.html`，并保留资源路径。

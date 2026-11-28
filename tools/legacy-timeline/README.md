@@ -9,7 +9,7 @@
 使用 Node.js 22.12 或更高版本，在仓库根目录执行：
 
 ```sh
-npm run convert:legacy-timeline -- '<旧轴JSON路径>' '<输出目录>' --mappings src/application/legacyTimeline/mappings.json
+pnpm run convert:legacy-timeline '<旧轴JSON路径>' '<输出目录>' --mappings src/application/legacyTimeline/mappings.json
 ```
 
 输出目录必须不存在，父目录需要存在。工具只创建新目录，不覆盖原文件。输出 `report.json`，转换可发布时另写 `project.json`；没有可用项目时以非零状态结束。
@@ -49,8 +49,8 @@ node --experimental-strip-types tools/legacy-timeline/auditSimulation.ts '<转�
 ## 验证
 
 ```sh
-npx vitest run src/application/legacyTimeline tools/legacy-timeline --maxWorkers=1
-npx tsc -p tools/legacy-timeline/tsconfig.json
+pnpm exec vitest run src/application/legacyTimeline tools/legacy-timeline --maxWorkers=1
+pnpm exec tsc -p tools/legacy-timeline/tsconfig.json
 ```
 
 私人存档、整批下载轴和临时结果不提交。可公开的回归只保留必要输入与预期行为，不以单个总伤数字替代完整验收。

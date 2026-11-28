@@ -1,6 +1,6 @@
 /**
  * 由已核验的 GameplayTagConfig / GameplayTagConfigSet 来源生成；只输出可读路径。
- * Do not edit by hand; rerun npm run generate:game-data:gameplay-tags.
+ * Do not edit by hand; rerun pnpm run generate:game-data:gameplay-tags.
  */
 export const GAMEPLAY_TAG_PATHS = Object.freeze([
   'AI',
