@@ -1,3 +1,4 @@
+import { indexOutputWindow, findOutputWindow } from '../../src/core/projection/outputWindow';
 import { createEmptyProject } from '../../src/core/project/createProject';
 import {
   parseProjectDocument,
@@ -203,9 +204,62 @@ export async function trial(request, base) {
     i => scenario.tracks[i].operator.operatorSlug,
     type => type,
   );
+  let outputWindow;
+  if (request.windowSeconds !== undefined) {
+    const frames = Math.round(request.windowSeconds * project.fps);
+    const measure = request.windowMeasure ?? 'value';
+    const result = findOutputWindow(
+      indexOutputWindow(run.receiptEntries, scenario, run.frame),
+      frames,
+      measure,
+    );
+    if (!result) throw new Error('窗口长度超出已模拟的帧范围。');
+    const breakdown = map => [...map].map(([id, damage]) => ({ id: id ?? null, damage }));
+    outputWindow = {
+      frames,
+      measure,
+      startFrame: result.startFrame,
+      endExclusive: result.endExclusive,
+      total: result.total,
+      dps: result.dps,
+      castDamageThroughSimulationEnd: result.castDamage,
+      byOperator: breakdown(result.byOperator),
+      bySkill: breakdown(result.bySkill),
+      byType: breakdown(result.byType),
+      coverage: result.coverage.map(({ state, hits }) => ({
+        target: state.targetId,
+        buff: state.buffId,
+        hits,
+        totalHits: result.hits.length,
+      })),
+      hits: result.hits.map(h => ({
+        sequence: h.entry.sequence,
+        frame: h.entry.frame,
+        source: h.entry.sourceId,
+        producedBy: h.entry.producedBy,
+        target: h.targetId,
+        castId: h.castId,
+        castFrame: h.castFrame,
+        skill: h.skillKey,
+        type: h.damageType,
+        value: h.value,
+        actualDamage: h.actualDamage,
+        usesAttackSnapshot: h.entry.data?.usesAttackSnapshot,
+        modifiers: h.entry.appliedDamageModifiers ?? [],
+        states: h.states.map(s => ({
+          buff: s.buffId,
+          host: s.targetId,
+          source: s.sourceId,
+          instance: s.instanceId,
+          layers: s.layers,
+        })),
+      })),
+    };
+  }
   return {
     document: request.outputFile ? serializeProjectDocument(candidate, true) : undefined,
     report: {
+      outputWindow,
       scenarioId: scenario.id,
       fps: project.fps,
       endFrame: run.frame,

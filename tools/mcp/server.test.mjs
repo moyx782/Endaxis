@@ -40,9 +40,14 @@ it('从自然语言所用的中文目录解析技能，试跑两版并保留原�
     const original = await readFile(join(workspace, 'base.json'), 'utf8');
     const next = await call('trial_timeline', {
       file: 'base.json',
+      windowSeconds: 5,
       moves: [{ castId: base.casts[1].id, startFrame: 30 }],
       outputFile: 'next.json',
     });
+    expect(next.outputWindow.frames).toBe(150);
+    expect(next.outputWindow.total).toBe(
+      next.outputWindow.hits.reduce((sum, hit) => sum + hit.value, 0),
+    );
     expect(next.availabilityDiagnostics).toEqual([]);
     expect(next.totalDamage).toBeGreaterThan(base.totalDamage);
     expect((await call('trial_timeline', { file: 'next.json' })).totalDamage).toBe(

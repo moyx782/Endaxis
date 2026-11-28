@@ -706,6 +706,23 @@ const TimelineExportDialog = defineLazyDialog(
 const TimelineSmallImageExportDialog = defineLazyDialog(
   () => import('./components/TimelineSmallImageExportDialog.vue'),
 );
+const OutputWindowPanel = defineLazyDialog(() => import('./results/OutputWindowPanel.vue'));
+const windowSkillNames = computed(() => {
+  const labels = new Map<string, string>();
+  for (const track of publishedSimulation.value?.scenario.tracks ?? []) {
+    if (!track?.operator) continue;
+    const slug = track.operator.operatorSlug;
+    const asset = publishedOperators.value.get(slug)?.assetSlug ?? slug;
+    for (const { source } of track.skillCasts) {
+      if (source.kind === 'operatorSkill')
+        labels.set(
+          source.skillKey,
+          getOperatorCombatSkillName(asset, source.skillGroupKey, locale.value),
+        );
+    }
+  }
+  return labels;
+});
 const DamageAnalysisDialog = defineLazyDialog(() => import('./results/DamageAnalysisDialog.vue'));
 const TimelineShortcutHelpDialog = defineLazyDialog(
   () => import('./interaction/TimelineShortcutHelpDialog.vue'),
@@ -2142,8 +2159,12 @@ const mobileLibrary = computed<MobileLibraryEntry[]>(() =>
 const selectedConsumableUse = computed(() => {
   const id = selectedConsumableUseId.value;
   if (id === null) return null;
-  const use = scenario.value.markers.find(marker => marker.kind === 'consumableUse' && marker.id === id);
-  return use?.kind === 'consumableUse' ? { trackIndex: resolveScenarioMarkerTrack(scenario.value.tracks, use.owner), use } : null;
+  const use = scenario.value.markers.find(
+    marker => marker.kind === 'consumableUse' && marker.id === id,
+  );
+  return use?.kind === 'consumableUse'
+    ? { trackIndex: resolveScenarioMarkerTrack(scenario.value.tracks, use.owner), use }
+    : null;
 });
 const selectedLibraryEntry = computed(() => {
   const selection = selectedLibrarySkill.value;
@@ -2702,7 +2723,10 @@ function saveSkillGraphDefinition(
   );
   if (changed && definition !== target.definition) refreshSimulationAfterDefinitionChange();
 }
-type MarkerOfKind<K extends ScenarioMarkerDocument['kind']> = Extract<ScenarioMarkerDocument, { kind: K }>;
+type MarkerOfKind<K extends ScenarioMarkerDocument['kind']> = Extract<
+  ScenarioMarkerDocument,
+  { kind: K }
+>;
 const markersByTrack = computed(() => {
   const groups = scenario.value.tracks.map(() => ({
     controlSwitch: [] as MarkerOfKind<'controlSwitch'>[],
@@ -2714,9 +2738,15 @@ const markersByTrack = computed(() => {
     if (!hasOperatorOwner(marker)) continue;
     const group = groups[resolveScenarioMarkerTrack(scenario.value.tracks, marker.owner)]!;
     switch (marker.kind) {
-      case 'controlSwitch': group.controlSwitch.push(marker); break;
-      case 'dodge': group.dodge.push(marker); break;
-      case 'consumableUse': group.consumableUse.push(marker); break;
+      case 'controlSwitch':
+        group.controlSwitch.push(marker);
+        break;
+      case 'dodge':
+        group.dodge.push(marker);
+        break;
+      case 'consumableUse':
+        group.consumableUse.push(marker);
+        break;
       default:
         if (marker.owner.scope === 'operator') group.interactions.push(marker);
     }
@@ -2725,11 +2755,20 @@ const markersByTrack = computed(() => {
 });
 const selectedStoredMarker = computed(() => {
   const selected = selectedMarker.value;
-  return selected && scenario.value.markers.find(marker => marker.kind === selected.kind && marker.id === selected.id);
+  return (
+    selected &&
+    scenario.value.markers.find(
+      marker => marker.kind === selected.kind && marker.id === selected.id,
+    )
+  );
 });
 const selectedInteractionMarker = computed(() => {
   const marker = selectedStoredMarker.value;
-  return marker?.kind === 'pickup' || marker?.kind === 'operatorHit' || marker?.kind === 'comboCooldownControl' ? marker : null;
+  return marker?.kind === 'pickup' ||
+    marker?.kind === 'operatorHit' ||
+    marker?.kind === 'comboCooldownControl'
+    ? marker
+    : null;
 });
 function interactionMarkerTitle(marker: NonNullable<typeof selectedInteractionMarker.value>) {
   if (marker.kind === 'pickup' && marker.owner.scope === 'operator') {
@@ -2761,7 +2800,10 @@ const selectedDocumentMarker = computed(() => {
   const marker = selectedStoredMarker.value;
   if (marker?.kind === 'cycleBoundary') return marker;
   if (marker?.kind === 'controlSwitch' || marker?.kind === 'dodge')
-    return { ...marker, trackIndex: resolveScenarioMarkerTrack(scenario.value.tracks, marker.owner) };
+    return {
+      ...marker,
+      trackIndex: resolveScenarioMarkerTrack(scenario.value.tracks, marker.owner),
+    };
   if (selection?.kind !== 'simulationStart' && selection?.kind !== 'simulationEnd') return null;
   const frame =
     selection.kind === 'simulationStart'
@@ -5314,9 +5356,15 @@ function addConsumableFromDialog(consumableId: string): void {
   const target = consumableDialogTarget.value;
   if (target === null) return;
   const id = ids.allocate('consumableUse');
-  commitScenario('placeConsumableUse', current => appendScenarioMarker(current, {
-    kind: 'consumableUse', id, frame: target.frame, consumableId, owner: operatorOwner(current, target.trackIndex),
-  }));
+  commitScenario('placeConsumableUse', current =>
+    appendScenarioMarker(current, {
+      kind: 'consumableUse',
+      id,
+      frame: target.frame,
+      consumableId,
+      owner: operatorOwner(current, target.trackIndex),
+    }),
+  );
   consumableDialogTarget.value = null;
   selectedTrack.value = target.trackIndex;
   selectedConsumableUseId.value = id;
@@ -5596,10 +5644,7 @@ const pickupWarnings = computed(() => {
   const warnings = new Set<string>();
   if (scenario.value.battle.automaticPickup !== false) return warnings;
   for (const marker of markersOfKind(scenario.value, 'pickup')) {
-    if (
-      marker.owner.scope !== 'operator' ||
-      marker.frame > (simulationRun.value?.frame ?? -1)
-    )
+    if (marker.owner.scope !== 'operator' || marker.frame > (simulationRun.value?.frame ?? -1))
       continue;
     const { group } = marker;
     const owner =
@@ -7415,6 +7460,7 @@ function setMobileGuideFrame(frame: number | null): void {
     :can-redo="canRedo"
     :enemy-name="monitoredEnemyName"
     :analysis="damageAnalysis"
+    @open-output-window="showDamageAnalysis = true"
     :freeze-bands="timeDilationBands"
     :stagger-bands="poiseBrokenSegments"
     :operation-hints="mobileOperationHints"
@@ -9803,7 +9849,19 @@ function setMobileGuideFrame(frame: number | null): void {
       ],
     }"
     @update:visible="showDamageAnalysis = $event"
-  />
+  >
+    <template #window>
+      <OutputWindowPanel
+        v-if="publishedSimulation"
+        :published="publishedSimulation"
+        :origins="buffNameOrigins"
+        :entity-name="publishedEntityDisplayName"
+        :element-name="damageElementLabel"
+        :skill-name="key => windowSkillNames.get(key) ?? key"
+        :state-name="buffDisplayName"
+      />
+    </template>
+  </DamageAnalysisDialog>
   <TimelineSimulationErrorNotice :error="simulationError" />
   <TimelineShortcutHelpDialog
     v-if="showShortcutHelp"

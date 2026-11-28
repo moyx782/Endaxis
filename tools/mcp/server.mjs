@@ -106,6 +106,15 @@ tool(
       .describe(
         '仅新建时使用，按轨道顺序提供干员 slug。默认编辑器养成、无配装、初始终结技能量为零。',
       ),
+    windowSeconds: z
+      .number()
+      .positive()
+      .optional()
+      .describe('计算最佳输出窗口；例如 5 秒。取最近整数帧，右端不包含。'),
+    windowMeasure: z
+      .enum(['value', 'actualDamage'])
+      .optional()
+      .describe('value 为结算伤害，actualDamage 为实际扣血。默认 value。'),
     durationFrames: z
       .number()
       .int()

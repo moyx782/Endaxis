@@ -188,6 +188,8 @@ const damageTypeChartOption = computed(() => pieOption(props.analysis.byDamageTy
           {{ labels.sampledModeDescription(String(globalRandomSeed)) }}
         </div>
 
+        <slot name="window" />
+
         <div v-if="!hasData" class="empty-state">
           <p>{{ labels.noData }}</p>
         </div>

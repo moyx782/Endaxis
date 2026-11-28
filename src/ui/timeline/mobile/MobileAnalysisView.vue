@@ -146,6 +146,7 @@ const contributionChart = computed<ChartOption>(() => {
   <section ref="analysisRoot" class="analysis-view">
     <header class="analysis-header">
       <h1>{{ t('timeline.analysis.dialogTitle') }}</h1>
+      <slot name="window-link" />
     </header>
     <div v-if="analysis.totalDamage > 0" class="analysis-content">
       <div class="metrics">

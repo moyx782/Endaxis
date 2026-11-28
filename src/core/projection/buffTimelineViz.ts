@@ -610,6 +610,18 @@ export function projectBuffIconTimelineMetadata(
   );
 }
 
+/** 命中分析需要全部真实实例（含隐藏 Buff），纯展示图标不参与状态覆盖统计。 */
+export function projectBuffStateHistory(entries: readonly CombatReceiptEntry[], endFrame: number) {
+  return projectBuffSegments(
+    entries.filter(
+      entry =>
+        entry.event !== 'BuffPresentationStarted' && entry.event !== 'BuffPresentationFinished',
+    ),
+    endFrame,
+    () => true,
+  );
+}
+
 function projectBuffSegments(
   entries: readonly CombatReceiptEntry[],
   endFrame: number,
